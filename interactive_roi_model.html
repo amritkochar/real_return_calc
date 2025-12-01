@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Real Return — Smart Investment Calculator</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>" />
+  <style>
+    /* === Color Variables === */
+    :root {
+      --primary: #FF7F30;
+      --primary-dark: #E56B1F;
+      --primary-light: #FFE5D6;
+      --secondary: #2563EB;
+      --secondary-dark: #1E40AF;
+      --secondary-light: #EFF6FF;
+      --text-dark: #1F2937;
+      --text-muted: #6B7280;
+      --border: #E5E7EB;
+      --bg-light: #F3F4F6;
+      --bg-white: #FFFFFF;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    /* === Typography === */
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color: var(--text-dark);
+      margin: 24px;
+      line-height: 1.6;
+      background: #FAFAFA;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text-dark);
+      letter-spacing: -0.5px;
+    }
+
+    h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 16px 0 12px 0;
+    }
+
+    h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin: 12px 0 8px 0;
+    }
+
+    p {
+      margin: 8px 0;
+      font-size: 13px;
+    }
+
+    .tagline {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin: -5px 0 0 0;
+      font-weight: 400;
+      line-height: 1.5;
+      max-width: 500px;
+    }
+
+    /* === Layout === */
+    .header-with-watermark {
+      margin-bottom: 24px;
+    }
+
+    .header-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .watermark {
+      font-size: 11px;
+      color: var(--primary);
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .watermark:hover {
+      text-decoration: underline;
+      opacity: 0.8;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      margin-top: 16px;
+    }
+
+    /* === Cards === */
+    .card {
+      background: var(--bg-white);
+      border-radius: 12px;
+      padding: 20px;
+      border: 2px solid var(--primary);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    /* === Buttons === */
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      box-shadow: 0 2px 4px rgba(255, 127, 48, 0.15);
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: var(--primary-dark);
+      box-shadow: 0 4px 8px rgba(255, 127, 48, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .btn.small {
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .btn-secondary {
+      background: var(--bg-light);
+      color: var(--text-muted);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+      color: var(--text-dark);
+    }
+
+    /* === Controls === */
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    /* === Labels & Form === */
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      margin-bottom: 4px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    input[type="checkbox"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+      width: 18px;
+      height: 18px;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    input[type="checkbox"]+span {
+      vertical-align: middle;
+    }
+
+    .country-select,
+    .editable {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: var(--bg-white);
+      color: var(--text-dark);
+      transition: all 0.2s ease;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+
+    .country-select:hover,
+    .editable:hover {
+      border-color: #D1D5DB;
+    }
+
+    .country-select:focus,
+    .editable:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255, 127, 48, 0.1);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    /* === Tables === */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+
+    th {
+      background: var(--bg-light);
+      padding: 12px 8px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-dark);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 12px 8px;
+      border-bottom: 1px solid #F3F4F6;
+      color: var(--text-dark);
+    }
+
+    tr:hover {
+      background: #FAFAFA;
+    }
+
+    /* === Text Styles === */
+    .large {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .foot {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 16px;
+    }
+
+    /* === Summary Section === */
+    .summary-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .metric {
+      background: linear-gradient(135deg, var(--primary-light) 0%, rgba(255, 127, 48, 0.08) 100%);
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* === Presets === */
+    .presets {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      background: var(--bg-light);
+      color: var(--text-dark);
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(255, 127, 48, 0.15);
+    }
+
+    /* === Allocation Rows === */
+    .alloc-row {
+      display: grid;
+      grid-template-columns: 1fr 80px 80px;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .alloc-num {
+      width: 72px;
+      padding: 10px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: var(--bg-white);
+      color: var(--text-dark);
+      text-align: center;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      box-sizing: border-box;
+    }
+
+    .alloc-num:hover,
+    .alloc-num:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(255, 127, 48, 0.1);
+    }
+
+    /* Remove spinner arrows from number inputs */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* === Textarea === */
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      transition: all 0.2s ease;
+      box-sizing: border-box;
+    }
+
+    textarea:hover {
+      border-color: #D1D5DB;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255, 127, 48, 0.1);
+    }
+
+    /* === Hidden === */
+    .hidden {
+      display: none;
+    }
+
+    /* === Comparison Grid === */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 16px;
+    }
+
+    .country-card {
+      background: var(--bg-white);
+      border-radius: 12px;
+      padding: 20px;
+      border-left: 4px solid var(--secondary);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--secondary);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .country-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .country-card.country2 {
+      border-left-color: var(--primary);
+    }
+
+    .country-card h3 {
+      color: var(--text-dark);
+      margin-bottom: 12px;
+    }
+
+    /* === Chart Container === */
+    .chart-container {
+      margin-top: 16px;
+      margin-bottom: 16px;
+      position: relative;
+      height: 300px;
+      background: var(--bg-white);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 12px;
+    }
+
+    /* === Responsive === */
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header-with-watermark {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .watermark {
+        white-space: normal;
+      }
+    }
+
+    /* === Transitions === */
+    * {
+      transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+
+<body>
+  <div class="header-with-watermark">
+    <div class="header-content">
+      <a href="https://amritkochar.com" target="_blank" class="watermark">Made by Amrit Kochar</a>
+      <h1>Real Return</h1>
+      <p class="tagline">Compare real investment returns across countries, after taxes and inflation</p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <label for="country">Country</label>
+      <select id="country" class="country-select"></select>
+
+      <div style="margin-top:12px;margin-bottom:12px;">
+        <label><input id="compareToggle" type="checkbox" /> <span class="muted">Compare with another
+            country</span></label>
+      </div>
+
+      <div id="countrySelect2Container" class="hidden">
+        <label for="country2">Compare with</label>
+        <select id="country2" class="country-select"></select>
+      </div>
+
+      <label class="muted">Allocation (must sum to 100%)</label>
+
+      <div class="presets">
+        <button class="preset-btn" id="presetCons">Conservative</button>
+        <button class="preset-btn" id="presetBal">Balanced</button>
+        <button class="preset-btn" id="presetAgg">Aggressive</button>
+      </div>
+
+      <div class="alloc-row">
+        <div>
+          <label>Equities + MFs <span id="pEval">60%</span></label>
+          <input id="pE" type="range" min="0" max="100" value="60" />
+        </div>
+        <input id="pE_num" class="alloc-num" type="number" min="0" max="100" step="1" value="60" />
+        <div class="muted" style="font-size:12px;">% of portfolio</div>
+      </div>
+
+      <div class="alloc-row">
+        <div>
+          <label>Bonds <span id="pBval">30%</span></label>
+          <input id="pB" type="range" min="0" max="100" value="30" />
+        </div>
+        <input id="pB_num" class="alloc-num" type="number" min="0" max="100" step="1" value="30" />
+        <div class="muted" style="font-size:12px;">% of portfolio</div>
+      </div>
+
+      <div class="alloc-row">
+        <div>
+          <label>Gold + Silver <span id="pGval">10%</span></label>
+          <input id="pG" type="range" min="0" max="100" value="10" />
+        </div>
+        <input id="pG_num" class="alloc-num" type="number" min="0" max="100" step="1" value="10" />
+        <div class="muted" style="font-size:12px;">% of portfolio</div>
+      </div>
+
+      <label>Starting Capital (USD)</label>
+      <input id="capital" class="editable" value="100000" />
+
+      <label>Time horizon (years)</label>
+      <input id="years" class="editable" value="5" />
+
+      <div style="margin-top:12px" class="controls">
+        <button id="calc" class="btn">Calculate</button>
+        <button id="reset" class="btn small">Reset allocations</button>
+      </div>
+
+      <div style="margin-top:16px; margin-bottom:12px;">
+        <label><input id="advToggle" type="checkbox" /> <span class="muted">Show advanced options</span></label>
+      </div>
+
+      <hr />
+      <div id="advancedParams" class="hidden">
+        <label class="muted">Edit country parameters (these include the 10-year real returns used by the model)</label>
+        <table>
+          <tr>
+            <th>Parameter</th>
+            <th>Value</th>
+          </tr>
+          <tr>
+            <td>10yr real equities (%)</td>
+            <td><input id="real_equity" class="editable" /></td>
+          </tr>
+          <tr>
+            <td>10yr real bonds (%)</td>
+            <td><input id="real_bond" class="editable" /></td>
+          </tr>
+          <tr>
+            <td>10yr real gold (%)</td>
+            <td><input id="real_gold" class="editable" /></td>
+          </tr>
+          <tr>
+            <td>Inflation (CPI, %)</td>
+            <td><input id="inflation" class="editable" /></td>
+          </tr>
+          <tr>
+            <td>Long-term tax — equities (%)</td>
+            <td><input id="tax_equity" class="editable" /></td>
+          </tr>
+          <tr>
+            <td>Long-term tax — bonds (%)</td>
+            <td><input id="tax_bond" class="editable" /></td>
+          </tr>
+          <tr>
+            <td>Long-term tax — gold (%)</td>
+            <td><input id="tax_gold" class="editable" /></td>
+          </tr>
+        </table>
+      </div>
+
+      <div id="csvSection" class="hidden">
+        <label class="muted">Country CSV template (two rows preloaded)</label>
+        <textarea id="csv">country,real_equity,real_bond,real_gold,inflation,tax_equity,tax_bond,tax_gold
+United States,11.43,-1.06,9.00,2.9,23.8,37,23.8
+India,5.31,1.29,7.98,5.2,10,20,20
+</textarea>
+        <div style="margin-top:8px" class="controls"><button id="loadcsv" class="btn small">Load CSV</button></div>
+      </div>
+
+      <div id="methodNotes" class="hidden">
+        <p class="foot">Notes on method: CSV values are <em>10-year real annualized returns</em>. Calculation method:
+          convert real -&gt; nominal using inflation, apply long-term tax to nominal gains, convert after-tax nominal
+          back to real. This correctly handles negative returns (tax on losses reduces the absolute loss). If you want
+          taxes to be applied differently, tell me and I will adjust.</p>
+      </div>
+    </div>
+
+    <div class="card" id="resultsCard">
+      <h2>Results</h2>
+      <div id="summary" style="margin-bottom:16px;"></div>
+
+      <div class="chart-container">
+        <canvas id="projectionChart"></canvas>
+      </div>
+
+      <div id="comparisonResults" class="hidden">
+        <div class="comparison-grid" id="comparisonGrid"></div>
+      </div>
+
+      <div id="singleResults">
+        <div id="breakdownTable" class="hidden">
+          <h3>Breakdown by asset class (real & nominal, after-tax)</h3>
+          <table id="breakdown">
+            <thead>
+              <tr>
+                <th>Asset</th>
+                <th>10yr real %</th>
+                <th>10yr nominal %</th>
+                <th>Long-term tax %</th>
+                <th>After-tax nominal %</th>
+                <th>After-tax real %</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <h3>Projection (nominal & real USD)</h3>
+        <table id="projection">
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Portfolio Nominal Value (USD)</th>
+              <th>Portfolio Real Value (USD)</th>
+              <th>Real CAGR</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h3>Loaded countries</h3>
+      <div id="countryList" class="muted"></div>
+
+      <p class="muted">Tip: change allocations and re-run Calculate to see how the ranking between India and the USA
+        changes.</p>
+    </div>
+  </div>
+
+  <script>
+    // parse CSV to countries
+    function parseCSV(text) {
+      // support LF and CRLF; fixed regex so it is a valid literal
+      const lines = text.trim().split(/\r?\n/);
+      const hdr = lines[0].split(',');
+      const rows = lines.slice(1).filter(Boolean).map(l => {
+        const vals = l.split(',');
+        let obj = {};
+        hdr.forEach((h, i) => obj[h.trim()] = vals[i] ? vals[i].trim() : '');
+        return obj;
+      });
+      return rows;
+    }
+
+    let countries = {};
+    function loadCountriesFromCSV() {
+      const rows = parseCSV(document.getElementById('csv').value);
+      countries = {};
+      rows.forEach(r => {
+        // parse floats safely
+        countries[r.country] = {
+          real_equity: parseFloat(r.real_equity),
+          real_bond: parseFloat(r.real_bond),
+          real_gold: parseFloat(r.real_gold),
+          inflation: parseFloat(r.inflation),
+          tax_equity: parseFloat(r.tax_equity),
+          tax_bond: parseFloat(r.tax_bond),
+          tax_gold: parseFloat(r.tax_gold)
+        };
+      });
+      populateCountrySelect();
+    }
+
+    function populateCountrySelect() {
+      const sel = document.getElementById('country');
+      const sel2 = document.getElementById('country2');
+      sel.innerHTML = '';
+      sel2.innerHTML = '';
+      Object.keys(countries).forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        sel.appendChild(opt);
+
+        const opt2 = document.createElement('option');
+        opt2.value = c;
+        opt2.textContent = c;
+        sel2.appendChild(opt2);
+      });
+      updateCountryFields();
+      renderCountryList();
+    }
+
+    function renderCountryList() {
+      const el = document.getElementById('countryList');
+      el.innerHTML = '';
+      Object.entries(countries).forEach(([k, v]) => {
+        el.innerHTML += `<div><strong>${k}</strong> — equity ${v.real_equity}% · bond ${v.real_bond}% · gold ${v.real_gold}% · inflation ${v.inflation}%</div>`;
+      });
+    }
+
+    // Allocation helpers: keep total 100. When user changes one value, scale others proportionally.
+    function clamp01(n) { return Math.max(0, Math.min(100, Math.round(n))); }
+
+    function setAllocValues(q, b, g) {
+      document.getElementById('pE').value = q;
+      document.getElementById('pB').value = b;
+      document.getElementById('pG').value = g;
+      document.getElementById('pE_num').value = q;
+      document.getElementById('pB_num').value = b;
+      document.getElementById('pG_num').value = g;
+      document.getElementById('pEval').textContent = q + '%';
+      document.getElementById('pBval').textContent = b + '%';
+      document.getElementById('pGval').textContent = g + '%';
+    }
+
+    function adjustAlloc(sourceId, newVal) {
+      // sourceId: 'pE' | 'pB' | 'pG'
+      newVal = clamp01(Number(newVal));
+      const otherIds = ['pE', 'pB', 'pG'].filter(id => id !== sourceId);
+      const v = {
+        pE: Number(document.getElementById('pE').value),
+        pB: Number(document.getElementById('pB').value),
+        pG: Number(document.getElementById('pG').value)
+      };
+      // apply newVal to source
+      v[sourceId] = newVal;
+      const otherSum = v[otherIds[0]] + v[otherIds[1]];
+      const desiredOtherSum = 100 - newVal;
+      if (desiredOtherSum < 0) {
+        // source asked for >100, clamp and zero others
+        v[sourceId] = 100; v[otherIds[0]] = 0; v[otherIds[1]] = 0;
+      } else if (otherSum === 0) {
+        // split evenly
+        v[otherIds[0]] = Math.floor(desiredOtherSum / 2);
+        v[otherIds[1]] = desiredOtherSum - v[otherIds[0]];
+      } else {
+        const factor = desiredOtherSum / otherSum;
+        v[otherIds[0]] = clamp01(Math.round(v[otherIds[0]] * factor));
+        v[otherIds[1]] = clamp01(desiredOtherSum - v[otherIds[0]]);
+      }
+      // final sanity: ensure sum==100 by adjusting first non-source if rounding drift
+      let total = v.pE + v.pB + v.pG;
+      if (total !== 100) {
+        const adjustId = otherIds[0];
+        v[adjustId] = clamp01(v[adjustId] + (100 - total));
+      }
+      setAllocValues(v.pE, v.pB, v.pG);
+    }
+
+    // wire slider + numeric inputs
+    ['pE', 'pB', 'pG'].forEach(id => {
+      document.getElementById(id).addEventListener('input', (e) => adjustAlloc(id, e.target.value));
+      document.getElementById(id + '_num').addEventListener('input', (e) => adjustAlloc(id, e.target.value));
+    });
+
+    function updateCountryFields() {
+      const sel = document.getElementById('country');
+      const c = countries[sel.value];
+      if (!c) return;
+      document.getElementById('real_equity').value = c.real_equity;
+      document.getElementById('real_bond').value = c.real_bond;
+      document.getElementById('real_gold').value = c.real_gold;
+      document.getElementById('inflation').value = c.inflation;
+      document.getElementById('tax_equity').value = c.tax_equity;
+      document.getElementById('tax_bond').value = c.tax_bond;
+      document.getElementById('tax_gold').value = c.tax_gold;
+    }
+
+    // calculation core
+    let chartInstance = null;
+
+    function doCalculationForCountry(countryName, pE, pB, pG, capital, years) {
+      const c = countries[countryName];
+      if (!c) return null;
+
+      const real_equity = c.real_equity;
+      const real_bond = c.real_bond;
+      const real_gold = c.real_gold;
+      const inflation = c.inflation;
+      const tax_equity = c.tax_equity;
+      const tax_bond = c.tax_bond;
+      const tax_gold = c.tax_gold;
+
+      const realToNominal = (realPct, inflPct) => ((1 + realPct / 100) * (1 + inflPct / 100) - 1) * 100;
+      const afterTaxNominal = (nomPct, taxPct) => nomPct * (1 - taxPct / 100);
+      const nominalToReal = (afterNomPct, inflPct) => ((1 + afterNomPct / 100) / (1 + inflPct / 100) - 1) * 100;
+
+      const nominal_equity = realToNominal(real_equity, inflation);
+      const nominal_bond = realToNominal(real_bond, inflation);
+      const nominal_gold = realToNominal(real_gold, inflation);
+
+      const afterNom_equity = afterTaxNominal(nominal_equity, tax_equity);
+      const afterNom_bond = afterTaxNominal(nominal_bond, tax_bond);
+      const afterNom_gold = afterTaxNominal(nominal_gold, tax_gold);
+
+      const afterReal_equity = nominalToReal(afterNom_equity, inflation);
+      const afterReal_bond = nominalToReal(afterNom_bond, inflation);
+      const afterReal_gold = nominalToReal(afterNom_gold, inflation);
+
+      const portNominal = pE * (afterNom_equity / 100) + pB * (afterNom_bond / 100) + pG * (afterNom_gold / 100);
+      const portReal = pE * (afterReal_equity / 100) + pB * (afterReal_bond / 100) + pG * (afterReal_gold / 100);
+
+      const yearly = [];
+      let nominalValue = capital;
+      for (let y = 1; y <= years; y++) {
+        nominalValue = nominalValue * (1 + portNominal);
+        const realValue = nominalValue / Math.pow(1 + inflation / 100, y);
+        yearly.push({ year: y, nominal: nominalValue, real: realValue });
+      }
+
+      return {
+        country: countryName,
+        portReal, portNominal, capital, years, inflation,
+        real_equity, real_bond, real_gold,
+        nominal_equity, nominal_bond, nominal_gold,
+        tax_equity, tax_bond, tax_gold,
+        afterNom_equity, afterNom_bond, afterNom_gold,
+        afterReal_equity, afterReal_bond, afterReal_gold,
+        yearly
+      };
+    }
+
+    function renderChart(dataArray, capital) {
+      const datasets = [];
+      const colors = ['#2563EB', '#FF7F30'];
+      const labels = [];
+
+      dataArray.forEach((data, idx) => {
+        labels.push(`${data.country} Real Value`);
+        datasets.push({
+          label: `${data.country} Real Value`,
+          data: [capital, ...data.yearly.map(y => y.real)],
+          borderColor: colors[idx],
+          backgroundColor: colors[idx] + '20',
+          tension: 0.3,
+          fill: false,
+          pointRadius: 0
+        });
+      });
+
+      // Add baseline
+      const years = dataArray[0].yearly.length;
+      const baseline = Array(years + 1).fill(capital);
+      datasets.push({
+        label: 'Starting Capital (Baseline)',
+        data: baseline,
+        borderColor: '#9ca3af',
+        borderDash: [5, 5],
+        fill: false,
+        pointRadius: 0
+      });
+
+      const xLabels = ['0', ...Array.from({ length: years }, (_, i) => (i + 1).toString())];
+
+      if (chartInstance) chartInstance.destroy();
+
+      const canvas = document.getElementById('projectionChart');
+      chartInstance = new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels: xLabels,
+          datasets: datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top' },
+            title: { display: true, text: 'Real Value Projection Over Time' }
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              ticks: { callback: (v) => '$' + Math.round(v).toLocaleString() }
+            }
+          }
+        }
+      });
+    }
+
+    function calculate() {
+      const pE = Number(document.getElementById('pE').value) / 100;
+      const pB = Number(document.getElementById('pB').value) / 100;
+      const pG = Number(document.getElementById('pG').value) / 100;
+      const capital = parseFloat(document.getElementById('capital').value) || 0;
+      const years = Math.max(1, Math.round(parseFloat(document.getElementById('years').value) || 1));
+
+      const isComparing = document.getElementById('compareToggle').checked;
+      const countryName = document.getElementById('country').value;
+
+      if (isComparing) {
+        const country2Name = document.getElementById('country2').value;
+        const data1 = doCalculationForCountry(countryName, pE, pB, pG, capital, years);
+        const data2 = doCalculationForCountry(country2Name, pE, pB, pG, capital, years);
+
+        document.getElementById('singleResults').classList.add('hidden');
+        document.getElementById('comparisonResults').classList.remove('hidden');
+        document.getElementById('breakdownTable').classList.add('hidden');
+
+        const grid = document.getElementById('comparisonGrid');
+        grid.innerHTML = '';
+
+        [data1, data2].forEach((data, idx) => {
+          const card = document.createElement('div');
+          card.className = idx === 0 ? 'country-card' : 'country-card country2';
+          const finalReal = data.yearly[data.yearly.length - 1].real;
+          card.innerHTML = `
+            <h3>${data.country}</h3>
+            <div class="large" style="margin:8px 0;">Real CAGR: ${(data.portReal * 100).toFixed(2)}%</div>
+            <div class="muted" style="font-size:12px;">Final real value: $${Math.round(finalReal).toLocaleString()}</div>
+          `;
+          grid.appendChild(card);
+        });
+
+        renderChart([data1, data2], capital);
+      } else {
+        const data = doCalculationForCountry(countryName, pE, pB, pG, capital, years);
+
+        document.getElementById('singleResults').classList.remove('hidden');
+        document.getElementById('comparisonResults').classList.add('hidden');
+        document.getElementById('breakdownTable').classList.remove('hidden');
+
+        const sum = document.getElementById('summary');
+        const cagr = (data.portReal * 100).toFixed(2);
+        const finalValue = Math.round(data.yearly[data.yearly.length - 1].real).toLocaleString();
+        sum.innerHTML = `
+          <div class="summary-metrics">
+            <div class="metric">
+              <div class="metric-label">After-tax Real CAGR</div>
+              <div class="metric-value">${cagr}%</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Projected Real Value (${years}y)</div>
+              <div class="metric-value">$${finalValue}</div>
+            </div>
+          </div>
+        `;
+
+        const tbody = document.querySelector('#breakdown tbody'); tbody.innerHTML = '';
+        const rows = [
+          ['Equities', data.real_equity, data.nominal_equity, data.tax_equity, data.afterNom_equity, data.afterReal_equity],
+          ['Bonds', data.real_bond, data.nominal_bond, data.tax_bond, data.afterNom_bond, data.afterReal_bond],
+          ['Gold', data.real_gold, data.nominal_gold, data.tax_gold, data.afterNom_gold, data.afterReal_gold]
+        ];
+        rows.forEach(r => {
+          const tr = document.createElement('tr');
+          r.forEach((c, i) => {
+            const td = document.createElement('td');
+            if (i === 0) td.textContent = c;
+            else if (typeof c === 'number') td.textContent = c.toFixed(2) + '%';
+            else td.textContent = c;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+
+        const pbody = document.querySelector('#projection tbody'); pbody.innerHTML = '';
+        data.yearly.forEach(y => {
+          const tr = document.createElement('tr');
+          const td1 = document.createElement('td'); td1.textContent = y.year;
+          const td2 = document.createElement('td'); td2.textContent = '$' + Math.round(y.nominal).toLocaleString();
+          const td3 = document.createElement('td'); td3.textContent = '$' + Math.round(y.real).toLocaleString();
+          const td4 = document.createElement('td'); td4.textContent = (data.portReal * 100).toFixed(2) + '%';
+          tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4);
+          pbody.appendChild(tr);
+        });
+
+        renderChart([data], capital);
+      }
+    }
+
+    // wire events
+    document.getElementById('advToggle').addEventListener('change', (e) => {
+      const hidden = !e.target.checked;
+      document.getElementById('advancedParams').classList.toggle('hidden', hidden);
+      document.getElementById('csvSection').classList.toggle('hidden', hidden);
+      document.getElementById('methodNotes').classList.toggle('hidden', hidden);
+      document.getElementById('breakdownTable').classList.toggle('hidden', hidden);
+    });
+    document.getElementById('presetCons').addEventListener('click', () => { setAllocValues(20, 70, 10); });
+    document.getElementById('presetBal').addEventListener('click', () => { setAllocValues(50, 40, 10); });
+    document.getElementById('presetAgg').addEventListener('click', () => { setAllocValues(80, 10, 10); });
+    document.getElementById('loadcsv').addEventListener('click', () => {
+      loadCountriesFromCSV();
+      alert('CSV loaded — choose a country from the dropdown to use its params.');
+    });
+    document.getElementById('country').addEventListener('change', (e) => {
+      updateCountryFields();
+
+      // If comparison is enabled, ensure country2 is different
+      if (document.getElementById('compareToggle').checked) {
+        const country1 = e.target.value;
+        const country2 = document.getElementById('country2').value;
+
+        if (country2 === country1) {
+          const countries_list = Object.keys(countries);
+          const newCountry2 = countries_list.find(c => c !== country1);
+          if (newCountry2) {
+            document.getElementById('country2').value = newCountry2;
+          }
+        }
+      }
+    });
+    document.getElementById('compareToggle').addEventListener('change', (e) => {
+      document.getElementById('countrySelect2Container').classList.toggle('hidden', !e.target.checked);
+      if (e.target.checked) {
+        const country1 = document.getElementById('country').value;
+        let country2 = document.getElementById('country2').value;
+        const countries_list = Object.keys(countries);
+
+        // If no country2 selected or it's the same as country1, pick a different one
+        if (!country2 || country2 === country1) {
+          country2 = countries_list.find(c => c !== country1) || countries_list[0];
+          document.getElementById('country2').value = country2;
+        }
+      }
+    });
+    document.getElementById('country2').addEventListener('change', (e) => {
+      const country1 = document.getElementById('country').value;
+      const country2 = e.target.value;
+
+      // Prevent selecting same country as country1
+      if (country2 === country1) {
+        const countries_list = Object.keys(countries);
+        const newCountry2 = countries_list.find(c => c !== country1);
+        if (newCountry2) {
+          document.getElementById('country2').value = newCountry2;
+        }
+      }
+
+      if (document.getElementById('compareToggle').checked) calculate();
+    });
+    document.getElementById('calc').addEventListener('click', calculate);
+    document.getElementById('reset').addEventListener('click', () => { setAllocValues(60, 30, 10); });
+
+    // initial load
+    loadCountriesFromCSV();
+    setAllocValues(60, 30, 10);
+    updateCountryFields();
+    calculate();
+  </script>
+</body>
+
+</html>
